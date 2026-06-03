@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Critical Security Event</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:#020000;
+      color:#00ff5a;
+      font-family:Consolas,monospace;
+      overflow:hidden;
+      user-select:none;
+    }
+
+    body.shake{animation:shake .07s infinite}
+
+    .noise,.scan,.vignette{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:20;
+    }
+
+    .scan{
+      background:linear-gradient(transparent 50%,rgba(255,0,0,.08) 50%);
+      background-size:100% 4px;
+      mix-blend-mode:screen;
+    }
+
+    .vignette{
+      background:radial-gradient(circle,transparent 35%,#000 75%);
+    }
+
+    .noise{
+      opacity:.12;
+      background-image:
+        repeating-radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1px 3px);
+      animation:noise .15s infinite;
+    }
+
+    .wrap{
+      width:min(1050px,94%);
+      margin:28px auto;
+      position:relative;
+      z-index:5;
+    }
+
+    h1{
+      text-align:center;
+      color:#ff1010;
+      font-size:clamp(38px,8vw,96px);
+      margin:20px 0 5px;
+      text-shadow:0 0 12px red,0 0 40px red,0 0 90px red;
+      animation:glitch .13s infinite;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#ffb3b3;
+      letter-spacing:4px;
+      margin-bottom:18px;
+    }
+
+    .hud{
+      display:grid;
+      grid-template-columns:1fr 240px;
+      gap:18px;
+    }
+
+    #terminal{
+      min-height:480px;
+      background:rgba(20,0,0,.85);
+      border:1px solid #ff2020;
+      box-shadow:0 0 35px rgba(255,0,0,.8), inset 0 0 40px rgba(255,0,0,.15);
+      padding:18px;
+      font-size:clamp(13px,2vw,20px);
+      line-height:1.65;
+      overflow:hidden;
+    }
+
+    .panel{
+      background:rgba(0,0,0,.78);
+      border:1px solid #ff2020;
+      box-shadow:0 0 25px rgba(255,0,0,.5);
+      padding:15px;
+    }
+
+    .big{
+      color:red;
+      font-size:58px;
+      text-align:center;
+      text-shadow:0 0 25px red;
+    }
+
+    .bar{
+      height:14px;
+      border:1px solid red;
+      margin:12px 0;
+      overflow:hidden;
+    }
+
+    .bar span{
+      display:block;
+      height:100%;
+      width:0%;
+      background:red;
+      box-shadow:0 0 20px red;
+      animation:load 11s linear forwards;
+    }
+
+    .red{color:#ff2020}
+    .green{color:#00ff5a}
+    .yellow{color:#ffd000}
+    .white{color:#fff}
+
+    #lock{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:100;
+      background:#050000;
+      place-items:center;
+      text-align:center;
+      padding:25px;
+    }
+
+    #lock h2{
+      color:red;
+      font-size:clamp(44px,10vw,120px);
+      text-shadow:0 0 35px red;
+      animation:glitch .1s infinite;
+    }
+
+    #lock p{
+      color:#fff;
+      font-size:24px;
+    }
+
+    #reveal{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:200;
+      background:#000;
+      place-items:center;
+      text-align:center;
+      padding:25px;
+    }
+
+    #reveal h2{
+      color:#fff;
+      font-size:clamp(42px,10vw,110px);
+    }
+
+    #reveal p{
+      color:#00ff5a;
+      font-size:25px;
+    }
+
+    @keyframes glitch{
+      0%{transform:translate(2px,-2px) skew(1deg)}
+      35%{transform:translate(-3px,1px) skew(-2deg)}
+      70%{transform:translate(3px,2px) skew(1deg)}
+      100%{transform:translate(-1px,-1px)}
+    }
+
+    @keyframes shake{
+      0%{transform:translate(1px,1px)}
+      25%{transform:translate(-2px,2px)}
+      50%{transform:translate(3px,-2px)}
+      75%{transform:translate(-1px,-3px)}
+      100%{transform:translate(2px,1px)}
+    }
+
+    @keyframes load{
+      to{width:100%}
+    }
+
+    @keyframes noise{
+      0%{transform:translate(0,0)}
+      50%{transform:translate(-20px,10px)}
+      100%{transform:translate(15px,-15px)}
+    }
+
+    @media(max-width:700px){
+      .hud{grid-template-columns:1fr}
+      .panel{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="scan"></div>
+  <div class="vignette"></div>
+
+  <div class="wrap">
+    <h1>CRITICAL BREACH</h1>
+    <div class="subtitle">UNAUTHORIZED SESSION DETECTED</div>
+
+    <div class="hud">
+      <div id="terminal"></div>
+
+      <div class="panel">
+        <div class="white">SYSTEM LOCK TIMER</div>
+        <div class="big" id="count">15</div>
+
+        <div class="white">TRACE PROGRESS</div>
+        <div class="bar"><span></span></div>
+
+        <p class="red">Status: COMPROMISED</p>
+        <p class="yellow">Mode: PANIC</p>
+        <p class="green">Signal: ACTIVE</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="lock">
+    <div>
+      <h2>SCREEN LOCKED</h2>
+      <p>Finalizing fake encryption sequence...</p>
+      <p class="red">Do not close this window.</p>
+    </div>
+  </div>
+
+  <div id="reveal">
+    <div>
+      <h2>😂 اتهكرت نفسياً بس</h2>
+      <p>مقلب يا صاحبي… مفيش أي بيانات اتاخدت 😈</p>
+    </div>
+  </div>
+
+  <script>
+    const terminal = document.getElementById("terminal");
+    const count = document.getElementById("count");
+    const lock = document.getElementById("lock");
+    const reveal = document.getElementById("reveal");
+
+    const lines = [
+      ["[CORE] Suspicious device handshake detected...", "yellow"],
+      ["[TRACE] Building visual fingerprint...", "green"],
+      ["[SCAN] Browser shell exposed...", "yellow"],
+      ["[ALERT] Remote panic simulation started...", "red"],
+      ["[MEMORY] Fake memory sectors scanning... 18%", "green"],
+      ["[MEMORY] Fake memory sectors scanning... 41%", "green"],
+      ["[MEMORY] Fake memory sectors scanning... 73%", "yellow"],
+      ["[BREACH] Visual lock layer injected...", "red"],
+      ["[WARNING] User interaction captured visually...", "yellow"],
+      ["[PAYLOAD] Harmless scare module deployed...", "red"],
+      ["[FINAL] Fake encryption sequence armed...", "red"]
+    ];
+
+    function sound(freq, duration, type = "sawtooth") {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.04;
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration / 1000);
+        osc.stop(ctx.currentTime + duration / 1000);
+      } catch {}
+    }
+
+    function printLine(text, cls) {
+      const div = document.createElement("div");
+      div.className = cls;
+      div.textContent = "> " + text;
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    let i = 0;
+
+    const typer = setInterval(() => {
+      if (i >= lines.length) {
+        clearInterval(typer);
+        document.body.classList.add("shake");
+        return;
+      }
+
+      const [text, cls] = lines[i];
+      printLine(text, cls);
+      sound(90 + i * 45, 80);
+      i++;
+    }, 720);
+
+    let n = 15;
+
+    const timer = setInterval(() => {
+      n--;
+      count.textContent = n;
+      sound(80 + n * 12, 100, "square");
+
+      if (n === 6) {
+        printLine("[LOCK] Emergency screen lock preparing...", "red");
+      }
+
+      if (n === 3) {
+        lock.style.display = "grid";
+      }
+
+      if (n <= 0) {
+        clearInterval(timer);
+        lock.style.display = "none";
+        reveal.style.display = "grid";
+        document.body.classList.remove("shake");
+      }
+    }, 1000);
+
+    document.addEventListener("click", () => {
+      sound(240, 90);
+    });
+  </script>
+</body>
+</html>
